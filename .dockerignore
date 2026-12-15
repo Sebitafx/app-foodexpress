@@ -1,0 +1,16 @@
+**
+!package*.json
+!tsconfig.json
+!vite.config.js
+!runtime.txt
+!backend/
+!backend/*.py
+!*.ts
+!*.tsx
+!index.html
+!android/src/main/res/drawable-nodpi/*.jpg
+!*.css
+
+!delivery/
+!delivery/app.apk
+!delivery/README.txt
