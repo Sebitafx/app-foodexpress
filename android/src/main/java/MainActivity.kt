@@ -73,7 +73,7 @@ class MainActivity : ComponentActivity() {
             MaterialTheme(colorScheme = lightColorScheme(primary = Color(0xFFBB3E03),
                 secondaryContainer = Color(0xFFFFE2D2), background = Color(0xFFFFFAF6))) {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                    Column(Modifier.safeDrawingPadding().padding(16.dp)) {
+                    Column(Modifier.safeDrawingPadding().imePadding().padding(16.dp)) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text("FoodExpress", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary, fontWeight = androidx.compose.ui.text.font.FontWeight.Black)
                             TextButton(onClick = { model.sync() }, enabled = !model.busy) { Text("Actualizar") }

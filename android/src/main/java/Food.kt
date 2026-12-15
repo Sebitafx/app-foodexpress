@@ -168,6 +168,7 @@ fun AppScreen(state: JSONObject, store: Store) {
                         keyboardActions=KeyboardActions(onDone={focus.clearFocus()}))
                     Heading("Total  "+soles(total))
                     Button({
+                        focus.clearFocus()
                         val lines=JSONArray()
                         cart.forEach { (id,qty)->lines.put(JSONObject().put("id",id).put("qty",qty)) }
                         store.sync("orders",JSONObject().put("items",lines).put("customer",name.trim()).put("token",token)){

@@ -1,6 +1,7 @@
 package pe.factory.mobile
 
 import androidx.compose.ui.test.*
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import org.junit.Rule
 import org.junit.Test
@@ -14,7 +15,13 @@ class OrderTest {
     }
     private fun tap(tag: String) {
         ui.waitUntil(15000) { ui.onAllNodes(hasTestTag(tag) and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
-        ui.onNodeWithTag(tag).performScrollTo().performClick()
+        val control = ui.onNodeWithTag(tag).performScrollTo().assertIsEnabled()
+        if (tag == "send") {
+            // El teclado virtual altera las coordenadas durante la animación de cierre.
+            control.assertHasClickAction().performSemanticsAction(SemanticsActions.OnClick)
+        } else {
+            control.performClick()
+        }
     }
     private fun tab(n: Int) { ui.onNodeWithTag("tab$n").performClick() }
     @Test fun orderAcrossClients() {
@@ -29,7 +36,8 @@ class OrderTest {
         tab(1)
         await("S/ 35.00")
         ui.onNodeWithTag("name").performTextInput("Luna")
-        ui.onNodeWithTag("name").performImeAction()
+        ui.onNodeWithTag("name").assertTextContains("Luna").performImeAction()
+        ui.waitForIdle()
         tap("send")
         await("Pedido #1")
         val db=LocalDb.open(ui.activity.applicationContext)
@@ -55,7 +63,7 @@ class OrderTest {
         try {
             Api.debugBase="http://127.0.0.1:1"
             ui.waitUntil(15000) { ui.onAllNodes(hasText("Actualizar") and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
-        ui.onNodeWithText("Actualizar").performClick()
+            ui.onNodeWithText("Actualizar").performClick()
             await("Solo lectura")
             await("S/ 35.00")
         } finally {

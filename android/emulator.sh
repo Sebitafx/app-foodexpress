@@ -70,6 +70,7 @@ python bridge.py &
 kitchen=$!
 adb shell am instrument -w "$instrument" | tee /tmp/results.txt
 grep -Eq '^OK [(][1-9][0-9]* tests?[)]' /tmp/results.txt || {
+  adb exec-out screencap -p > android/build/reports/error.png
   tail -40 /tmp/api.log
   adb logcat -d -b crash | tail -60
   exit 1
