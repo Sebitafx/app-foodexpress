@@ -82,6 +82,7 @@ function App(){
  </div></header>
  <main className="wrap">
    <div className="between location"><span><MapPin/> Cafetería universitaria</span><button disabled={busy} onClick={()=>request()}><RefreshCw/>Actualizar</button></div>
+   <AndroidDownload/>
    {!drawer&&notice}
    {tab===0?<div className="layout">
    <section>
@@ -121,7 +122,6 @@ function App(){
    {[["Ventas de hoy",money(sales)],["Pedidos entregados",sold.length],["Ticket promedio",money(sold.length?Math.round(sales/sold.length):0)]].map(([t,n])=><section key={t}>{t}<strong>{n}</strong></section>)}</div></>}
    <div className="orders">{(tab===1?live:tab===2?orders.filter(o=>match("#"+o.id+" "+o.customer,history)):sold).map(orderRow)}</div>
    <div className="blank"><ReceiptText/>No hay pedidos para mostrar.</div></>}
-   <AndroidDownload/>
    <footer>FoodExpress · Demo universitaria · Usa solo datos ficticios</footer>
  </main>
  </>

@@ -39,7 +39,11 @@ class OrderTest {
         ui.onNodeWithTag("name").assertTextContains("Luna").performImeAction()
         ui.waitForIdle()
         tap("send")
-        await("Pedido #1")
+        ui.waitUntil(30000) {
+            ui.onAllNodesWithText("Pedido #1",substring=true).fetchSemanticsNodes().isNotEmpty() ||
+            ui.onAllNodesWithText("Resultado incierto",substring=true).fetchSemanticsNodes().isNotEmpty()
+        }
+        ui.onNodeWithText("Pedido #1",substring=true).assertExists()
         val db=LocalDb.open(ui.activity.applicationContext)
         assertTrue(db.snapshots().read()!!.body.contains("Luna"))
         db.close()

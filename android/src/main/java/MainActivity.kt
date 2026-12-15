@@ -47,7 +47,8 @@ class Store(app: Application) : AndroidViewModel(app) {
                 error = e.message.orEmpty()
             } catch (e: CancellationException) {
                 throw e
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                if (BuildConfig.DEBUG) android.util.Log.e("FoodSync", "Error en la sincronización", e)
                 online = false
                 if (action != null) error = "Resultado incierto. Actualiza antes de repetir."
             } finally {

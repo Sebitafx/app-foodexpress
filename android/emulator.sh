@@ -56,7 +56,7 @@ cp -r android/src/main/res/drawable-nodpi dist/fotos
 pip install -q playwright==1.66.0
 python -m playwright install chromium --only-shell
 export DB_PATH="$RUNNER_TEMP/emulator.sqlite"
-python -m uvicorn backend.main:app --port 8080 >/tmp/api.log 2>&1 &
+python -m uvicorn backend.main:app --port 8080 --timeout-keep-alive 120 >/tmp/api.log 2>&1 &
 curl -fsS --retry 8 --retry-all-errors --retry-delay 1 http://127.0.0.1:8080/health
 adb reverse tcp:8080 tcp:8080
 adb shell settings put global window_animation_scale 0
@@ -72,6 +72,7 @@ adb shell am instrument -w "$instrument" | tee /tmp/results.txt
 grep -Eq '^OK [(][1-9][0-9]* tests?[)]' /tmp/results.txt || {
   adb exec-out screencap -p > android/build/reports/error.png
   tail -40 /tmp/api.log
+  adb logcat -d -s FoodSync:E | tail -45
   adb logcat -d -b crash | tail -60
   exit 1
 }

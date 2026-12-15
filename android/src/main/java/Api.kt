@@ -37,7 +37,7 @@ object Api {
         .followRedirects(false).retryOnConnectionFailure(false).build()
 
     private fun call(url: String, data: JSONObject? = null): JSONObject {
-        val request = Request.Builder().url(url)
+        val request = Request.Builder().url(url).header("Connection", "close")
         if (data != null) request.post(data.toString().toRequestBody("application/json".toMediaType()))
         client.newCall(request.build()).execute().use { response ->
             val json = JSONObject(response.body!!.string())
@@ -54,7 +54,12 @@ object Api {
             check(route.getString("app") == BuildConfig.APP)
             route.getString("url").also { check(validServer(it)) }
         }
-        val health = call("$base/health")
+        val health = try {
+            call("$base/health")
+        } catch (_: IOException) {
+            // Solo reintentamos la consulta de salud, nunca una escritura.
+            call("$base/health")
+        }
         check(health.getString("app") == BuildConfig.APP && health.getInt("api") == 1 &&
             health.getString("status") == "ok")
         val result = if (action == null) call("$base/api/state")
